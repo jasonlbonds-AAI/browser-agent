@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const readline = require('readline');
 const { chromium } = require('playwright');
-const { installDomGuards } = require('./guardrails-dom');
+const { installDomGuards } = require('./lib/guardrails-dom');
 
 /**
  * SAFETY BOUNDARY (AUTHORITATIVE)
