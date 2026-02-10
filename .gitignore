@@ -2,3 +2,9 @@ node_modules/
 auto-captures/
 *.log
 .DS_Store
+
+# local scratch
+_scratch/
+
+# local scratch
+_scratch/
