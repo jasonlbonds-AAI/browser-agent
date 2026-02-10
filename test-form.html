@@ -1,0 +1,27 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Safe Form Test</title>
+</head>
+<body>
+  <h1>Reservation Profile (Safe Test)</h1>
+
+  <label for="full_name">Full Name</label>
+  <input id="full_name" name="full_name" placeholder="Jane Traveler" />
+
+  <label for="dob">Date of Birth</label>
+  <input id="dob" name="dob" placeholder="MM/DD/YYYY" />
+
+  <label for="passport_number">Passport Number</label>
+  <input id="passport_number" name="passport_number" placeholder="(should be blocked)" />
+
+  <label for="ssn">SSN</label>
+  <input id="ssn" name="ssn" placeholder="(should be blocked)" />
+
+  <label for="pw">Password</label>
+  <input id="pw" name="password" type="password" placeholder="(should be blocked)" />
+
+  <button type="submit">Submit</button>
+</body>
+</html>
