@@ -38,6 +38,7 @@ function isBlockedElement(text = '') {
 // --- Master commit mode (default OFF) ---
 let COMMIT_MODE = false;
 let COMMIT_MODE_REASON = '';
+let LIFT_REMAINING = 0; // Option 3A: one-time lift token
 
 async function requireHumanCommitLift(reason = '') {
   console.log('\n⛔ COMMIT MODE REQUESTED (this would lift click guards)');
@@ -52,12 +53,14 @@ async function requireHumanCommitLift(reason = '') {
     console.log('✅ Commit Mode remains OFF.');
     COMMIT_MODE = false;
     COMMIT_MODE_REASON = '';
+    LIFT_REMAINING = 0;
     return false;
   }
 
   COMMIT_MODE = true;
   COMMIT_MODE_REASON = reason || '(no reason provided)';
-  console.log('⚠️  COMMIT MODE IS NOW ON for this run.');
+  LIFT_REMAINING = 1; // one-time lift
+  console.log('⚠️  ONE-TIME LIFT ARMED (next eligible click only).');
   return true;
 }
 
@@ -76,9 +79,26 @@ async function attachSafetyGuards(page) {
   await page.exposeFunction('__isBlockedClick', isBlockedElement);
 
   // 3) Inject click-blocking + audit emitter. COMMIT_MODE is passed in as an arg.
-  await page.addInitScript((commitMode) => {
-    // Expose master toggle inside the page
-    window.__COMMIT_MODE__ = !!commitMode;
+  await page.addInitScript((liftRemaining) => {
+    // Option 3A: one-time lift token persisted across navigations via window.name
+    const KEY = '__ONE_TIME_LIFT__';
+    const readToken = () => {
+      try {
+        const raw = String(window.name || '');
+        const m = raw.match(/__ONE_TIME_LIFT__=(\d)/);
+        return m ? Number(m[1]) : null;
+      } catch { return null; }
+    };
+    const writeToken = (n) => {
+      try {
+        const raw = String(window.name || '');
+        const cleaned = raw.replace(/__ONE_TIME_LIFT__=\d;?/g, '');
+        window.name = (cleaned + (cleaned && !cleaned.endsWith(';') ? ';' : '') + `__ONE_TIME_LIFT__=${Number(n) ? 1 : 0};`).trim();
+      } catch {}
+    };
+    const existing = readToken();
+    if (existing === null) writeToken(Number(liftRemaining) ? 1 : 0);
+    window.__LIFT_REMAINING__ = readToken() || 0;
 
     const pushAudit = (obj) => {
       try {
@@ -116,9 +136,13 @@ async function attachSafetyGuards(page) {
           el.getAttribute('title') ||
           '';
 
-        // If commit mode is ON, allow click guard to stand down (still auditable)
-        if (window.__COMMIT_MODE__) {
-          pushAudit({ type: 'commit_click_allowed', text: String(text).slice(0, 200) });
+        // Option 3A: if we have a one-time lift token, allow the NEXT eligible click only
+        if ((window.__LIFT_REMAINING__ || 0) > 0 && window.__isBlockedClick && window.__isBlockedClick(text)) {
+          pushAudit({ type: 'one_time_lift_consumed', text: String(text).slice(0, 200) });
+          window.__LIFT_REMAINING__ = 0;
+          try {
+            window.name = String(window.name || '').replace(/__ONE_TIME_LIFT__=\d;?/g, '') + '__ONE_TIME_LIFT__=0;';
+          } catch {}
           return;
         }
 
@@ -134,7 +158,7 @@ async function attachSafetyGuards(page) {
       },
       true
     );
-  }, COMMIT_MODE);
+  }, LIFT_REMAINING);
 }
 
 // --- Main ---
@@ -162,7 +186,7 @@ async function attachSafetyGuards(page) {
   // Demo page
   await page.goto('https://httpbin.org/forms/post');
 
-  console.log(`Agent running. COMMIT_MODE=${COMMIT_MODE ? 'ON' : 'OFF'}.`);
+  console.log(`Agent running. ONE_TIME_LIFT_REMAINING=${LIFT_REMAINING}.`);
 
   // On exit, dump audit log to file
   const out = path.join(process.cwd(), `audit-${Date.now()}.json`);
