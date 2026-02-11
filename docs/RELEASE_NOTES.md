@@ -14,3 +14,8 @@
 
 ### demo-pack-v1
 - demo packaging: README + docs structure
+
+## 2026-02-11
+- Fix: auto-nav now runs after ensureBrowser() (prevents about:blank).
+- Fix: ACTIVE_TASK_ID cleared on response finish (prevents sticky active_task_id).
+- Add: nav_expected_but_blank warning flag.
