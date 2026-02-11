@@ -1,10 +1,19 @@
+# node
 node_modules/
-auto-captures/
+
+# local runs + artifacts
+runs/
 *.log
-.DS_Store
 
-# local scratch
-_scratch/
+# local audits + screenshots
+audit-*.json
+shot-*.png
 
-# local scratch
-_scratch/
+# patch scraps / scratch
+*.diff
+patch_*.py
+executor-api.js*
+task.json
+
+# local backups
+agent.js.bak*
