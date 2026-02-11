@@ -17,3 +17,6 @@ task.json
 
 # local backups
 agent.js.bak*
+
+# local scratch
+_scratch/
