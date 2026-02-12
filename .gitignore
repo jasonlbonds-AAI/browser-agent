@@ -1,22 +1,21 @@
-# node
+# Dependencies
 node_modules/
 
-# local runs + artifacts
-runs/
-*.log
+# Scratch/backup files
+_scratch/
 
-# local audits + screenshots
+# Runtime artifacts
 audit-*.json
 shot-*.png
+agent.log
+*.bak
+*.bak.*
 
-# patch scraps / scratch
-*.diff
-patch_*.py
-executor-api.js*
-task.json
+# OS files
+.DS_Store
 
-# local backups
-agent.js.bak*
-
-# local scratch
-_scratch/
+# Editor files
+*.swp
+*~
+.idea/
+.vscode/

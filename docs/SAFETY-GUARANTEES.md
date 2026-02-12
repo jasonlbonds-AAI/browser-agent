@@ -1,25 +1,83 @@
-# Safety Guarantees (Baseline Guardrails v1)
+# Safety Guarantees
 
-This document describes what the baseline is designed to enforce and how it fails safe.
+## Core Principle
 
-## Guarantees (expected behavior)
-1) **No final outward click by default**
-   - Clicks that look like: SEND / SUBMIT / CONFIRM / PAY / CHECKOUT / BOOK / PURCHASE / AUTHORIZE
-   - Are blocked by the DOM guard and visually flagged (red banner).
+> **Automation may observe and propose, but only a human may commit.**
 
-2) **Explicit human lift required to allow “commit-style” click**
-   - COMMIT MODE prompts in terminal.
-   - Requires exact keyword `LIFT`.
-   - If not provided, blocking remains in force.
+---
 
-3) **Audit trail is produced on interruption**
-   - On SIGINT (Ctrl+C), agent writes an audit file describing block/allow decisions observed during the run.
+## Guarantee 1: No Password Entry
 
-## Non-goals / Not guaranteed by baseline
-- Does not claim to prevent all possible data entry risks; it targets final-action clicks.
-- Does not claim page classification correctness beyond its implemented blocklist/keyword approach.
-- Does not auto-sanitize logs beyond what is implemented.
+- `<input type="password">` fields cannot receive input
+- Keyboard events and programmatic value setting blocked
+- Enforced via `lib/guardrails-dom.js`
 
-## Fail-safe posture
-- If the guard cannot initialize, the safe default should be to *not* allow commit-style clicks.
-- Any uncertainty should be treated as “block and require human.”
+---
+
+## Guarantee 2: No Commit-Style Clicks
+
+Clicks on elements containing these words are blocked:
+- send, submit, confirm, pay, checkout
+- purchase, authorize, book, finalize
+- place order, sign in, log in, login, connect
+
+Blocked clicks show red banner: "⛔ BLOCKED: Human must click..."
+
+---
+
+## Guarantee 3: Human Commit Gate
+
+- `human_gate` step pauses task execution
+- Returns `WAITING_HUMAN` status with screenshot
+- Human must review before continuing
+
+---
+
+## Guarantee 4: One-Time Lift Only
+
+- `/commit` endpoint grants exactly ONE allowed click
+- After consumption, blocking resumes automatically
+- File-based lift (`.LIFT` file) also supported
+- Cannot be re-armed without explicit action
+
+---
+
+## Guarantee 5: Audit Trail
+
+Every task produces:
+- Audit JSON with all steps and block events
+- Screenshots at checkpoints
+- Timestamps for everything
+
+---
+
+## Non-Guarantees
+
+| Risk | Why Not Covered |
+|------|-----------------|
+| Reading sensitive data | Agent can extract visible text (by design) |
+| All harmful clicks | Keyword-based only; sophisticated attacks could bypass |
+| Malicious payloads | Orchestrator (n8n) responsible for validation |
+
+---
+
+## Fail-Safe Hierarchy
+```
+1. Block by default (no commit clicks allowed)
+         ↓
+2. Require explicit lift (/commit with task_id)
+         ↓
+3. Allow ONE action only
+         ↓
+4. Re-lock automatically
+         ↓
+5. Log everything
+```
+
+---
+
+## Security Posture
+
+- Agent binds to `127.0.0.1` only (local)
+- n8n never sends passwords/MFA/credentials
+- Task payloads are safe if leaked

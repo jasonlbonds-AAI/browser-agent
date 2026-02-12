@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const { installDomGuards } = require('./lib/guardrails-dom');
 
 // ---- Build / runtime metadata (used by /health + logs) ----
-const AGENT_VERSION = 'agent-2026.02.11-01';
+const AGENT_VERSION = 'agent-2026.02.12-02';
 const STARTED_AT = Date.now();
 const RUNS_DIR = process.env.RUNS_DIR
   ? path.resolve(process.env.RUNS_DIR)
@@ -114,6 +114,8 @@ async function requireHumanCommitLift(reason = '') {
 
 // --- Audit collection ---
 const AUDIT = [];
+let currentTaskBlocks = []; // Populated during task, returned in response
+
 function audit(evt) {
   AUDIT.push({ ts: new Date().toISOString(), ...evt });
 }
@@ -223,6 +225,15 @@ async function ensureBrowser() {
       try {
         const obj = JSON.parse(t.replace('AUDIT_EVENT ', ''));
         audit({ source: 'page', ...obj, commit_mode: COMMIT_MODE, reason: COMMIT_MODE_REASON });
+        // Surface block events to response
+        if (obj.type === 'commit_click_blocked') {
+          currentTaskBlocks.push({
+            type: 'ACTION_BLOCKED',
+            rule: 'commit_boundary',
+            detail: { element_text: obj.text || '' },
+            ts: new Date().toISOString()
+          });
+        }
       } catch (_) {}
     }
   });
@@ -275,7 +286,7 @@ async function runTask(task) {
   }
   busy = true;
 
-  const blocks = [];
+  currentTaskBlocks = []; // Reset for new task
   const artifacts = { screenshots: [], extracted: {} };
 
   try {
@@ -315,9 +326,32 @@ async function runTask(task) {
       }
 
       else if (type === 'click') {
-        // Click is allowed, but commit-looking clicks will be blocked by injected handler
-        await page.click(step.selector, { timeout: 15000 });
-        audit({ type: 'click', selector: step.selector });
+        // Click with block detection
+        let blocked = false;
+        const blockHandler = (msg) => {
+          if (msg.text().includes('commit_click_blocked')) blocked = true;
+        };
+        page.on('console', blockHandler);
+        try {
+          await page.click(step.selector, { timeout: 5000 });
+          audit({ type: 'click', selector: step.selector });
+        } catch (e) {
+          if (blocked || (e.message && e.message.includes('Timeout'))) {
+            // Click was blocked by our guard
+            const text = await page.$eval(step.selector, el => el.innerText || el.value || '').catch(() => '');
+            currentTaskBlocks.push({
+              type: 'ACTION_BLOCKED',
+              rule: 'commit_boundary',
+              detail: { selector: step.selector, element_text: text },
+              ts: new Date().toISOString()
+            });
+            audit({ type: 'click_blocked', selector: step.selector, element_text: text });
+          } else {
+            throw e; // Re-throw non-block errors
+          }
+        } finally {
+          page.off('console', blockHandler);
+        }
       }
 
       else if (type === 'snapshot') {
@@ -349,7 +383,7 @@ return {
           status: 'WAITING_HUMAN',
           current_url: page.url(),
           artifacts: { ...artifacts, audit_file: auditFile },
-          blocks,
+          blocks: currentTaskBlocks,
           waiting_reason: step.reason || 'Human approval required.'
         };
       }
@@ -374,13 +408,13 @@ return {
       status: 'OK',
       current_url: page.url(),
       artifacts: { ...artifacts, audit_file: auditFile },
-      blocks
+      blocks: currentTaskBlocks
     };
   } catch (e) {
     const auditFile = (() => {
       try { return writeAuditToFile(); } catch { return null; }
     })();
-    return { task_id: task?.task_id, status: 'ERROR', error: e.message, artifacts: { ...artifacts, audit_file: auditFile }, blocks };
+    return { task_id: task?.task_id, status: 'ERROR', error: e.message, artifacts: { ...artifacts, audit_file: auditFile }, blocks: currentTaskBlocks };
   } finally {busy = false;
   }
 }

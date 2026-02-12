@@ -1,24 +1,31 @@
-# Browser Agent Guardrails (Comet-style, human-supervised)
+# Browser-Agent Executor
 
-This repo is a hardened Playwright agent demo with **click guardrails** and a **human lift gate** designed to prevent automated “final outward actions” (submit/pay/confirm/etc).
+**Version:** `agent-2026.02.11-01` | **Status:** Operational Baseline
 
-## Safety model (high level)
-Default behavior:
-- ✅ Navigate / draft / fill
-- ❌ Block final outward clicks: SEND / SUBMIT / CONFIRM / PAY / CHECKOUT / BOOK / PURCHASE / AUTHORIZE
+Proof-gated browser automation agent. Orchestrated by n8n. No sensitive data entry. No autonomous commits.
 
-Human lift:
-- A terminal prompt requires typing **exactly** `LIFT`
-- Current mode: **One-time lift** — allows exactly **one** eligible commit-style click, then automatically re-locks
-- Lift persistence: survives navigation/reload (so it cannot be “re-armed” by page changes)
+## Core Principle
 
-## Tags (known-good anchors)
-- `baseline-guardrails-v1` — proven baseline click guard + COMMIT prompt + SIGINT audit
-- `one-time-lift-v1` — one-time lift with cross-navigation persistence + auto re-lock
+> Automation may observe and propose, but only a human may commit.
 
-## Quickstart
-Install:
-```bash
-npm install
+## Quick Start
 
+    npm install
+    npm start
+    curl http://127.0.0.1:8787/health
 
+## HTTP API
+
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| /health | GET | Agent status |
+| /task | POST | Execute task |
+| /commit | POST | Grant one-time lift |
+
+## n8n Integration
+
+From Docker use: `http://host.docker.internal:8787`
+
+## Docs
+
+See `docs/` folder: API.md, ARCHITECTURE.md, VERIFY.md, etc.
