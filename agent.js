@@ -5,7 +5,7 @@ const { chromium } = require('playwright');
 const { installDomGuards } = require('./lib/guardrails-dom');
 
 // ---- Build / runtime metadata (used by /health + logs) ----
-const AGENT_VERSION = 'agent-2026.02.12-02';
+const AGENT_VERSION = 'agent-2026.02.12-04';
 const STARTED_AT = Date.now();
 const RUNS_DIR = process.env.RUNS_DIR
   ? path.resolve(process.env.RUNS_DIR)
@@ -64,11 +64,38 @@ const BLOCKED_ACTION_KEYWORDS = [
   'book',
   'finalize',
   'place order',
-  'sign in',
-  'log in',
-  'login',
-  'connect',
 ];
+
+// --- Domain enforcement ---
+const DEFAULT_DENYLIST = [
+  "chase.com", "bankofamerica.com", "wellsfargo.com", "citi.com", "capitalone.com",
+  "paypal.com", "venmo.com", "zelle.com",
+  "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "onlyfans.com",
+];
+let TASK_DENYLIST = [];
+let TASK_ALLOWLIST = [];
+
+function isDomainDenied(url) {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    const fullDenylist = [...DEFAULT_DENYLIST, ...TASK_DENYLIST];
+    for (const d of fullDenylist) {
+      const pattern = d.toLowerCase();
+      if (host === pattern || host.endsWith("." + pattern)) {
+        return { denied: true, rule: "denylist", domain: d };
+      }
+    }
+    if (TASK_ALLOWLIST.length > 0) {
+      let allowed = false;
+      for (const a of TASK_ALLOWLIST) {
+        const pattern = a.toLowerCase();
+        if (host === pattern || host.endsWith("." + pattern)) { allowed = true; break; }
+      }
+      if (!allowed) return { denied: true, rule: "allowlist", domain: host };
+    }
+    return { denied: false };
+  } catch (e) { return { denied: false }; }
+}
 
 function isBlockedElement(text = '') {
   const t = String(text).toLowerCase();
@@ -176,6 +203,9 @@ async function attachSafetyGuards(page) {
           : null;
         if (!el) return;
 
+        // If we're in HUMAN mode (human_gate), do not block clicks.
+        if ((window.__GUARDRAILS_MODE || 'AGENT') === 'HUMAN') return;
+
         const text =
           el.innerText ||
           el.value ||
@@ -194,7 +224,9 @@ async function attachSafetyGuards(page) {
         }
 
         // Otherwise block commit-looking clicks
-        if (window.__isBlockedClick && window.__isBlockedClick(text)) {
+        if ((window.__GUARDRAILS_MODE || 'AGENT') !== 'HUMAN' &&
+            window.__isBlockedClick &&
+            window.__isBlockedClick(text)) {
           event.preventDefault();
           event.stopPropagation();
 
@@ -214,7 +246,15 @@ let busy = false;
 
 async function ensureBrowser() {
   if (browser && context && page) return;
-  browser = await chromium.launch({ headless: false });
+  browser = await chromium.launch({
+      headless: false,
+      args: [
+        '--disable-dev-shm-usage',
+        '--disable-gpu',
+        '--no-sandbox',
+        '--disable-setuid-sandbox'
+      ]
+    });
   context = await browser.newContext();
   page = await context.newPage();
 
@@ -287,6 +327,8 @@ async function runTask(task) {
   busy = true;
 
   currentTaskBlocks = []; // Reset for new task
+  TASK_DENYLIST = Array.isArray(task.denylist_domains) ? task.denylist_domains : [];
+  TASK_ALLOWLIST = Array.isArray(task.allowlist_domains) ? task.allowlist_domains : [];
   const artifacts = { screenshots: [], extracted: {} };
 
   try {
@@ -311,14 +353,21 @@ async function runTask(task) {
     // Comment this out if you want zero prompts in Option C runs.
 
     const steps = Array.isArray(task.steps) ? task.steps : [];
+    // Ensure we begin each task in AGENT mode (human_gate will switch to HUMAN and keep it during pause)
+    try { await page.evaluate(() => { window.__GUARDRAILS_MODE = 'AGENT'; }); } catch (e) {}
     for (const step of steps) {
       const type = step.type;
 
       if (type === 'goto') {
-        await page.goto(step.url, { waitUntil: 'domcontentloaded' });
-        audit({ type: 'goto', url: step.url });
+        const domainCheck = isDomainDenied(step.url);
+        if (domainCheck.denied) {
+          currentTaskBlocks.push({ type: 'NAVIGATION_BLOCKED', rule: domainCheck.rule, url: step.url, domain: domainCheck.domain, ts: new Date().toISOString() });
+          audit({ type: 'navigation_blocked', url: step.url, rule: domainCheck.rule, domain: domainCheck.domain });
+        } else {
+          await page.goto(step.url, { waitUntil: 'domcontentloaded' });
+          audit({ type: 'goto', url: step.url });
+        }
       }
-
       else if (type === 'fill') {
         // Fill is allowed, but DOM guards may block sensitive fields (password etc.)
         await page.fill(step.selector, String(step.value ?? ''));
@@ -366,6 +415,8 @@ async function runTask(task) {
       }
 
       else if (type === 'human_gate') {
+        // Enter HUMAN mode for manual login/commit inside human_gate
+        try { await page.evaluate(() => { window.__GUARDRAILS_MODE = 'HUMAN'; }); } catch (e) {}
         const p = await takeShot(step.label || 'human_gate');
         artifacts.screenshots.push(p);
         audit({ type: 'human_gate', reason: step.reason || '', file: p });
