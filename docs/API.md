@@ -1,7 +1,9 @@
 # API Reference
 
 **Base URL:** `http://127.0.0.1:8787` (from host)  
-**From Docker:** `http://host.docker.internal:8787`
+**From Docker (n8n):** `http://host.docker.internal:8787`
+
+**Current Version:** `agent-2026.02.12-04`
 
 ---
 
@@ -16,12 +18,12 @@ Check agent readiness and status.
 {
   "ok": true,
   "busy": false,
-  "version": "agent-2026.02.11-01",
-  "agent_version": "agent-2026.02.11-01",
+  "version": "agent-2026.02.12-04",
+  "agent_version": "agent-2026.02.12-04",
   "uptime_ms": 45123,
   "active_task_id": null,
   "lift_remaining": 0,
-  "last_task_seen_at": "2026-02-11T17:30:00.000Z",
+  "last_task_seen_at": "2026-02-13T13:39:45.000Z",
   "last_error": null
 }
 ```
@@ -46,6 +48,8 @@ Execute a browser automation task.
 {
   "task_id": "unique-task-id",
   "url": "https://example.com",
+  "allowlist_domains": ["example.com"],
+  "denylist_domains": ["competitor.com"],
   "steps": [
     { "type": "goto", "url": "https://example.com/page" },
     { "type": "fill", "selector": "#email", "value": "test@example.com" },
@@ -63,12 +67,32 @@ Execute a browser automation task.
   "status": "OK",
   "current_url": "https://example.com/page",
   "artifacts": {
-    "screenshots": ["shot-after-click-1234567890.png"],
+    "screenshots": ["/path/to/shot-after-click-1234567890.png"],
     "extracted": {},
-    "audit_file": "audit-1234567890.json"
+    "audit_file": "/path/to/audit-1234567890.json"
   },
   "blocks": [],
-  "agent_version": "agent-2026.02.11-01"
+  "agent_version": "agent-2026.02.12-04"
+}
+```
+
+**Response (200 - With Blocks):**
+```json
+{
+  "task_id": "deny-test-002",
+  "status": "OK",
+  "current_url": "about:blank",
+  "artifacts": { ... },
+  "blocks": [
+    {
+      "type": "NAVIGATION_BLOCKED",
+      "rule": "denylist",
+      "url": "https://www.paypal.com",
+      "domain": "paypal.com",
+      "ts": "2026-02-13T13:39:45.248Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.12-04"
 }
 ```
 
@@ -85,7 +109,7 @@ Execute a browser automation task.
 **Status Values:**
 | Status | Meaning |
 |--------|---------|
-| `OK` | Task completed successfully |
+| `OK` | Task completed (check `blocks[]` for violations) |
 | `WAITING_HUMAN` | Paused at human gate |
 | `ERROR` | Task failed |
 
@@ -108,7 +132,7 @@ Grant a one-time lift to allow the next blocked commit action.
   "status": "OK",
   "task_id": "unique-task-id",
   "lift_remaining": 1,
-  "agent_version": "agent-2026.02.11-01"
+  "agent_version": "agent-2026.02.12-04"
 }
 ```
 
@@ -128,6 +152,19 @@ Grant a one-time lift to allow the next blocked commit action.
 | `snapshot` | Take screenshot | `label` (optional) |
 | `extract` | Extract text | `extract: [{name, selector}]` |
 | `human_gate` | Pause for human review | `reason` |
+
+---
+
+## Domain Enforcement
+
+**Task-level control:**
+- `allowlist_domains` — Only these domains allowed (if specified)
+- `denylist_domains` — These domains blocked (adds to default)
+
+**Default Denylist:**
+- Banks: chase.com, bankofamerica.com, wellsfargo.com, citi.com, capitalone.com
+- Payments: paypal.com, venmo.com, zelle.com
+- Adult: pornhub.com, xvideos.com, xnxx.com, xhamster.com, onlyfans.com
 
 ---
 

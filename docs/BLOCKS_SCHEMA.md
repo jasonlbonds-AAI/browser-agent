@@ -1,24 +1,26 @@
 # Blocks Schema
 
-The `blocks[]` array in task responses contains structured records of policy violations. This enables n8n to route and handle blocked actions.
+The `blocks[]` array in task responses contains structured records of policy violations. n8n can route on these to trigger notifications, human review, or workflow branching.
 
 ---
 
-## Schema
+## Current Implementation (agent-2026.02.12-04)
+
+### `NAVIGATION_BLOCKED`
+Navigation to denied domain was blocked.
 ```json
 {
-  "type": "DOMAIN_BLOCKED | ACTION_BLOCKED | FIELD_BLOCKED",
-  "rule": "string describing which rule triggered",
-  "detail": { },
-  "ts": "2026-02-11T17:30:00.000Z",
-  "step_index": 3,
-  "screenshot_ref": "shot-block-1234567890.png"
+  "type": "NAVIGATION_BLOCKED",
+  "rule": "denylist",
+  "url": "https://www.paypal.com",
+  "domain": "paypal.com",
+  "ts": "2026-02-13T13:39:45.248Z"
 }
 ```
 
----
-
-## Block Types
+**Rules:**
+- `denylist` — URL matched default or task-specific denylist
+- `allowlist` — URL not in task's allowlist (when allowlist is specified)
 
 ### `ACTION_BLOCKED`
 A commit-like click was blocked.
@@ -27,43 +29,25 @@ A commit-like click was blocked.
   "type": "ACTION_BLOCKED",
   "rule": "commit_boundary",
   "detail": {
-    "action": "click",
-    "selector": "button.submit",
-    "element_text": "Place Order",
-    "matched_keyword": "place order"
+    "selector": "button[type=submit]",
+    "element_text": "Place Order"
   },
-  "ts": "2026-02-11T17:30:05.000Z",
-  "step_index": 5
+  "ts": "2026-02-13T13:41:07.312Z"
 }
 ```
 
-### `DOMAIN_BLOCKED`
-Navigation to denied domain was blocked.
-```json
-{
-  "type": "DOMAIN_BLOCKED",
-  "rule": "denylist",
-  "detail": {
-    "url": "https://mail.google.com/",
-    "domain": "mail.google.com"
-  },
-  "ts": "2026-02-11T17:30:00.000Z"
-}
-```
+---
 
-### `FIELD_BLOCKED`
-Attempted input to protected field.
-```json
-{
-  "type": "FIELD_BLOCKED",
-  "rule": "password_field",
-  "detail": {
-    "selector": "input[type=password]",
-    "field_type": "password"
-  },
-  "ts": "2026-02-11T17:30:03.000Z"
-}
-```
+## Blocked Domains (Default Denylist)
+
+**Banks:**
+- chase.com, bankofamerica.com, wellsfargo.com, citi.com, capitalone.com
+
+**Payments:**
+- paypal.com, venmo.com, zelle.com
+
+**Adult:**
+- pornhub.com, xvideos.com, xnxx.com, xhamster.com, onlyfans.com
 
 ---
 
@@ -71,25 +55,27 @@ Attempted input to protected field.
 
 These trigger `ACTION_BLOCKED`:
 - send, submit, confirm, pay, checkout
-- purchase, authorize, book, finalize
-- place order, sign in, log in, login, connect
+- purchase, authorize, book, finalize, place order
+
+**Not blocked (login allowed):**
+- sign in, log in, login, connect
 
 ---
 
-## n8n Routing
+## n8n Routing Examples
 
-Check for blocks in IF node:
+**Check for any blocks:**
 ```
 {{ $json.blocks.length > 0 }}
 ```
 
-Check specific type:
+**Check specific block type:**
 ```javascript
-const hasCommitBlock = $json.blocks.some(b => b.type === 'ACTION_BLOCKED');
+const hasNavBlock = $json.blocks.some(b => b.type === 'NAVIGATION_BLOCKED');
+const hasActionBlock = $json.blocks.some(b => b.type === 'ACTION_BLOCKED');
 ```
 
----
-
-## Current Status
-
-**Note:** Block events are currently logged to audit file but not yet fully surfaced in the `blocks[]` response array. This is the next enhancement planned.
+**Route by rule:**
+```javascript
+const hitDenylist = $json.blocks.some(b => b.rule === 'denylist');
+```

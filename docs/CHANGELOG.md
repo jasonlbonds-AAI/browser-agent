@@ -1,8 +1,57 @@
 # Changelog
 
+## [agent-2026.02.12-04] - 2026-02-13
+
+### Bug Fix Release
+
+**Fixed:**
+- Removed duplicate `goto` blocks (was causing 4x block entries)
+
+**Verified:**
+- Domain blocking: 1 entry per blocked navigation
+- Login buttons: Not blocked (Sign In works)
+- Commit actions: Blocked and surfaced to `blocks[]`
+
+---
+
+## [agent-2026.02.12-03] - 2026-02-12
+
+### Login Fix + Domain Enforcement
+
+**Fixed:**
+- Removed login keywords from blocked actions (`sign in`, `log in`, `login`, `connect`)
+- Users can now click Sign In buttons without triggering blocks
+
+**Added:**
+- Domain enforcement with `blocks[]` surfacing
+- Default denylist: banks (chase, bofa, wells fargo, citi, capital one), payments (paypal, venmo, zelle), adult sites
+- `NAVIGATION_BLOCKED` events populate `blocks[]` with `rule`, `url`, `domain`, `ts`
+
+---
+
+## [agent-2026.02.12-02] - 2026-02-12
+
+### Blocks Surfacing
+
+**Added:**
+- `ACTION_BLOCKED` events surfaced to `blocks[]` for commit-click blocking
+- Structured block schema: `type`, `rule`, `detail`, `ts`
+
+---
+
+## [agent-2026.02.12-01] - 2026-02-12
+
+### Incremental Fixes
+
+**Fixed:**
+- Syntax issues from patching
+- Version stamping consistency
+
+---
+
 ## [agent-2026.02.11-01] - 2026-02-11
 
-### Current Stable Baseline
+### Stable Baseline
 
 **Features:**
 - HTTP API: `/health`, `/task`, `/commit` endpoints
@@ -19,24 +68,6 @@
 
 ---
 
-## [one-time-lift-v1] - 2026-02-10
-
-- One-time LIFT allows exactly one commit-style click
-- Persists across navigation via `window.name`
-- Auto re-locks after consumption
-
----
-
-## [baseline-guardrails-v1] - 2026-02-09
-
-### Initial Release
-
-- Click guard blocks submit (red banner)
-- DOM guard for password fields
-- Audit file on SIGINT
-
----
-
 ## Version Format
 
 `agent-YYYY.MM.DD-NN`
@@ -49,5 +80,8 @@
 
 | Tag | Description |
 |-----|-------------|
-| `baseline-guardrails-v1` | Initial click guard |
+| `agent-2026.02.12-04` | Duplicate goto fix, all tests passing |
+| `agent-2026.02.12-03` | Login fix + domain enforcement |
+| `agent-2026.02.11-01` | Stable baseline |
 | `one-time-lift-v1` | One-time lift with persistence |
+| `baseline-guardrails-v1` | Initial click guard |
