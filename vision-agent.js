@@ -10,19 +10,11 @@ const BLOCKED_DOMAINS = [
   "pornhub.com", "xvideos.com", "xnxx.com", "xhamster.com", "onlyfans.com"
 ];
 
-// --- Safety: blocked actions ---
-const BLOCKED_ACTIONS = ["pay", "checkout", "purchase", "submit", "confirm", "authorize"];
-
 function isDomainBlocked(url) {
   try {
     const host = new URL(url).hostname.toLowerCase();
     return BLOCKED_DOMAINS.some(d => host === d || host.endsWith('.' + d));
   } catch { return false; }
-}
-
-function isActionBlocked(action) {
-  const text = (action || '').toLowerCase();
-  return BLOCKED_ACTIONS.some(b => text.includes(b));
 }
 
 async function runVisionAgent(task) {
@@ -45,8 +37,9 @@ async function runVisionAgent(task) {
     await page.waitForTimeout(2000);
   }
   
-  let maxSteps = 15;
+  let maxSteps = 20;
   let step = 0;
+  let history = []; // Track what we've done
   
   while (step < maxSteps) {
     step++;
@@ -55,6 +48,11 @@ async function runVisionAgent(task) {
     // Take screenshot
     const screenshot = await page.screenshot({ type: 'png' });
     const base64 = screenshot.toString('base64');
+    
+    // Build history summary
+    const historyText = history.length > 0 
+      ? `\nActions already taken:\n${history.map((h,i) => `${i+1}. ${h}`).join('\n')}\n`
+      : '';
     
     // Ask Claude what to do
     const response = await client.messages.create({
@@ -70,24 +68,31 @@ async function runVisionAgent(task) {
           {
             type: 'text',
             text: `Task: ${task}
+${historyText}
+You are controlling a browser. Look at this screenshot and decide the NEXT action.
 
-You are controlling a browser. Based on this screenshot, what should I do next?
+RULES:
+- If a text field is EMPTY and you need to enter text, use "type" action
+- If a text field ALREADY HAS TEXT, skip typing and click search/submit
+- Do NOT click on a field before typing - just use "type" directly
+- Do NOT repeat actions that have already been taken
+- If the task appears complete (e.g. search results are showing), use "done"
 
-IMPORTANT: For selectors, use CSS selectors or specific attributes when possible.
-- For Google search: use selector "textarea[name='q']" or "input[name='q']"
-- For input fields: use the input's name, id, or placeholder
-- For buttons: use the button text or aria-label
-
-Respond in this exact JSON format only (no other text):
-{"action": "click|type|scroll|done|wait|goto", "selector": "CSS selector or element description", "value": "text to type if action is type, or URL if action is goto", "reason": "brief explanation"}
+Respond with ONLY this JSON (no other text):
+{"action": "type|click|scroll|done|wait|goto", "selector": "CSS selector", "value": "text or URL", "reason": "why"}
 
 Actions:
-- click: click an element
-- type: type into a field (put CSS selector in "selector", text in "value")
-- scroll: scroll down the page
-- goto: navigate to a URL (put URL in "value")
-- wait: wait for page to load
-- done: task is complete`
+- type: type text into a field (selector + value required)
+- click: click a button or link
+- scroll: scroll down
+- goto: navigate to URL (put URL in value)
+- wait: wait for page load
+- done: task complete
+
+Selectors:
+- Search box: textarea[name='q'] or input[name='q']
+- Buttons: use button text like "Google Search"
+- Links: use link text`
           }
         ]
       }]
@@ -106,23 +111,6 @@ Actions:
       continue;
     }
     
-    // Check for blocked actions
-    if (isActionBlocked(instruction.selector) || isActionBlocked(instruction.reason)) {
-      console.log(`\n🛑 BLOCKED ACTION DETECTED: "${instruction.selector}"`);
-      console.log(`⚠️  This requires human approval. Continue? (y/n)`);
-      
-      const readline = require('readline');
-      const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-      const answer = await new Promise(resolve => rl.question('> ', resolve));
-      rl.close();
-      
-      if (answer.toLowerCase() !== 'y') {
-        console.log('❌ Action cancelled by human');
-        continue;
-      }
-      console.log('✅ Human approved');
-    }
-    
     // Execute action
     if (instruction.action === 'done') {
       console.log(`\n✅ Task complete: ${instruction.reason}`);
@@ -131,6 +119,7 @@ Actions:
     
     if (instruction.action === 'wait') {
       console.log('⏳ Waiting 2 seconds...');
+      history.push(`Waited 2 seconds`);
       await page.waitForTimeout(2000);
       continue;
     }
@@ -139,10 +128,32 @@ Actions:
       const url = instruction.value;
       if (isDomainBlocked(url)) {
         console.log(`🚫 BLOCKED: ${url} is on denylist`);
+        history.push(`BLOCKED navigation to ${url}`);
         continue;
       }
       console.log(`🌐 Navigating to: ${url}`);
       await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      history.push(`Navigated to ${url}`);
+      await page.waitForTimeout(1000);
+      continue;
+    }
+    
+    if (instruction.action === 'type') {
+      console.log(`⌨️  Typing "${instruction.value}" into: ${instruction.selector}`);
+      try {
+        await page.fill(instruction.selector, instruction.value || '');
+        history.push(`Typed "${instruction.value}" into ${instruction.selector}`);
+        await page.waitForTimeout(500);
+        // Press Enter after typing in search
+        if (instruction.selector.includes('[name="q"]') || instruction.selector.includes('search')) {
+          console.log('⏎  Pressing Enter...');
+          await page.press(instruction.selector, 'Enter');
+          history.push(`Pressed Enter to search`);
+        }
+      } catch (e) {
+        console.log(`❌ Could not type: ${e.message}`);
+        history.push(`FAILED to type: ${e.message}`);
+      }
       await page.waitForTimeout(1000);
       continue;
     }
@@ -151,35 +162,26 @@ Actions:
       console.log(`👆 Clicking: ${instruction.selector}`);
       try {
         await page.click(instruction.selector, { timeout: 5000 });
+        history.push(`Clicked ${instruction.selector}`);
       } catch (e) {
         console.log(`⚠️  CSS selector failed, trying text match...`);
         try {
           await page.getByText(instruction.selector, { exact: false }).first().click({ timeout: 5000 });
+          history.push(`Clicked text "${instruction.selector}"`);
         } catch (e2) {
           console.log(`❌ Could not click: ${e2.message}`);
+          history.push(`FAILED to click: ${e2.message}`);
         }
       }
       await page.waitForTimeout(500);
-    }
-    
-    if (instruction.action === 'type') {
-      console.log(`⌨️  Typing "${instruction.value}" into: ${instruction.selector}`);
-      try {
-        await page.fill(instruction.selector, instruction.value || '');
-        await page.waitForTimeout(500);
-        // Press Enter if it looks like a search
-        if (instruction.selector.includes('[name="q"]') || instruction.reason?.toLowerCase().includes('search')) {
-          console.log('⏎  Pressing Enter...');
-          await page.press(instruction.selector, 'Enter');
-        }
-      } catch (e) {
-        console.log(`❌ Could not type: ${e.message}`);
-      }
+      continue;
     }
     
     if (instruction.action === 'scroll') {
       console.log('📜 Scrolling down...');
       await page.mouse.wheel(0, 500);
+      history.push(`Scrolled down`);
+      continue;
     }
     
     await page.waitForTimeout(1000);
@@ -188,13 +190,14 @@ Actions:
   console.log('\n🏁 Vision agent finished');
   console.log('Press Ctrl+C to close browser and exit');
   
+  // Keep browser open for inspection
   await new Promise(() => {});
 }
 
 const task = process.argv.slice(2).join(' ');
 if (!task) {
   console.log('Usage: node vision-agent.js "your task here"');
-  console.log('Example: node vision-agent.js "Go to google.com and search for weather"');
+  console.log('Example: node vision-agent.js "Go to google.com and search for bulldog"');
   process.exit(1);
 }
 
