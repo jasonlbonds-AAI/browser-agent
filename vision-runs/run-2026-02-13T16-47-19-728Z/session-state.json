@@ -1,0 +1,75 @@
+{
+  "cookies": [
+    {
+      "name": "_octo",
+      "value": "GH1.1.1379247710.1771001243",
+      "domain": ".github.com",
+      "path": "/",
+      "expires": 1802537251.213871,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "logged_in",
+      "value": "no",
+      "domain": ".github.com",
+      "path": "/",
+      "expires": 1802537251.214931,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "cpu_bucket",
+      "value": "xlg",
+      "domain": ".github.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "preferred_color_mode",
+      "value": "light",
+      "domain": ".github.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "tz",
+      "value": "America%2FNew_York",
+      "domain": ".github.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_device_id",
+      "value": "b41d9b0a58f818f6a54921ffdf73d859",
+      "domain": "github.com",
+      "path": "/",
+      "expires": 1802537252.690422,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_gh_sess",
+      "value": "ckiAxk0ScdFnwI5giqPtsV5Axgt8vvDWcCdC9TrpkHKeatRQIQS1TKQSCsRQPAmAP3%2FZGUUAta16qPglFXw%2FhQ04bvab7A%2FI85iIvm1T6YV9st6Nx9Lfv1gz0zr2Bt7T1UaJFzkYBifJsqLR%2FzjX%2Bq6N7ww8hwb9wBNmtA%2FIZWS%2Bo0XvWb1ZNepKUxy14QspgIKD%2F2%2BlqKVN%2F%2FU%2Bc%2BPX1HwqgIvAMwLIWq0tJUlzc%2BYaTmRmSmDMz9SdZ8PjOGaLZTMLAhp4L879lSFzgTkI6qmvZ%2FGgudhuITeTM7F1k5G57pD27EbS2YZa9qiXuKWUrNC%2FAEFqRDuEHKNyrRyFbfJu7uA%2FG6S2F9dDMWgtGMhFBDjLDiclntEzVvy7Oy%2FmdvsQmTrJCTyIvWdHK%2BKgb1ApwqfZtrU7rI2R7w3eIbjGiOGWC89R0i%2Fmg3BsNT12FW5GRMYo%2Fezybj0HgV2t%2FbInbUO1ass1x9AhoBejOfDxk4ev--V8umKdhCJmpsrx0d--UOXA84mbw5edKxM1Xfk3Sg%3D%3D",
+      "domain": "github.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": []
+}

@@ -1,0 +1,139 @@
+{
+  "task_id": "extract-test-001",
+  "goal": "Extract product information",
+  "start_url": "https://example.com",
+  "start_time": "2026-02-15T14:18:19.482Z",
+  "end_time": "2026-02-15T14:18:49.873Z",
+  "duration_ms": 30391,
+  "steps": 3,
+  "final_url": "https://example.com/",
+  "blocks": [
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T14:18:24.757Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T14:18:24.757Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-1.png",
+      "step_id": 1,
+      "timestamp": "2026-02-15T14:18:35.685Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-1.png",
+      "step_id": 1,
+      "timestamp": "2026-02-15T14:18:35.685Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-2.png",
+      "step_id": 2,
+      "timestamp": "2026-02-15T14:18:42.758Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-2.png",
+      "step_id": 2,
+      "timestamp": "2026-02-15T14:18:42.758Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T14:18:49.873Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/extract-test-001-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T14:18:49.873Z"
+    }
+  ],
+  "extracted_data": {
+    "title": "Example Domain",
+    "links": [
+      "https://iana.org/domains/example"
+    ]
+  },
+  "audit_log": [
+    {
+      "step": 0,
+      "action": "navigate",
+      "url": "https://example.com",
+      "timestamp": "2026-02-15T14:18:19.519Z"
+    },
+    {
+      "step": 1,
+      "action": "extract_text",
+      "description": "extract_text",
+      "result": {
+        "success": true,
+        "data": "Example Domain"
+      },
+      "timestamp": "2026-02-15T14:18:24.777Z"
+    },
+    {
+      "step": 2,
+      "action": "extract_text",
+      "description": "extract_text",
+      "result": {
+        "success": false,
+        "error": "locator.textContent: Error: strict mode violation: locator('p') resolved to 2 elements:\n    1) <p>This domain is for use in documentation examples …</p> aka getByText('This domain is for use in')\n    2) <p>…</p> aka getByRole('paragraph').filter({ hasText: 'Learn more' })\n\nCall log:\n\u001b[2m  - waiting for locator('p')\u001b[22m\n"
+      },
+      "timestamp": "2026-02-15T14:18:35.697Z"
+    },
+    {
+      "step": 3,
+      "action": "extract_links",
+      "description": "extract_links",
+      "result": {
+        "success": true,
+        "data": [
+          "https://iana.org/domains/example"
+        ]
+      },
+      "timestamp": "2026-02-15T14:18:42.773Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.15-automation-engine"
+}

@@ -1,0 +1,41 @@
+{
+  "task_id": "test-new-actions",
+  "goal": "Test new hover and click_if_visible actions",
+  "start_url": "https://example.com",
+  "start_time": "2026-02-15T15:05:27.981Z",
+  "end_time": "2026-02-15T15:06:01.916Z",
+  "duration_ms": 33935,
+  "steps": 2,
+  "final_url": "https://example.com/",
+  "blocks": [],
+  "extracted_data": {},
+  "audit_log": [
+    {
+      "step": 0,
+      "action": "navigate",
+      "url": "https://example.com",
+      "timestamp": "2026-02-15T15:05:28.663Z"
+    },
+    {
+      "step": 1,
+      "action": "hover",
+      "description": "Hover over heading",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T15:05:48.236Z"
+    },
+    {
+      "step": 2,
+      "action": "click_if_visible",
+      "description": "Dismiss banner if present",
+      "result": {
+        "success": true,
+        "skipped": true,
+        "reason": "not_found"
+      },
+      "timestamp": "2026-02-15T15:05:54.413Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.15-final-optimized"
+}

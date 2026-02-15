@@ -1,0 +1,46 @@
+#!/bin/bash
+
+# Quick verification script for browser-agent
+
+echo "=================================================="
+echo "browser-agent Verification"
+echo "=================================================="
+echo ""
+
+# Test 1: Health endpoint
+echo "Test 1: Health Check"
+echo "--------------------"
+curl -s http://127.0.0.1:8787/health | jq .
+echo ""
+echo ""
+
+# Test 2: Task endpoint (minimal test)
+echo "Test 2: Task Execution"
+echo "----------------------"
+curl -s -X POST http://127.0.0.1:8787/task \
+  -H "Content-Type: application/json" \
+  -d '{
+    "task_id": "verify-001",
+    "goal": "Verification test",
+    "start_url": "https://example.com"
+  }' | jq .
+echo ""
+echo ""
+
+# Test 3: Commit endpoint
+echo "Test 3: Commit Gate"
+echo "-------------------"
+curl -s -X POST http://127.0.0.1:8787/commit \
+  -H "Content-Type: application/json" \
+  -d '{
+    "task_id": "verify-001",
+    "lift_count": 5
+  }' | jq .
+echo ""
+echo ""
+
+echo "=================================================="
+echo "Verification Complete"
+echo "=================================================="
+echo ""
+echo "Check screenshots/ and audit/ directories for artifacts"

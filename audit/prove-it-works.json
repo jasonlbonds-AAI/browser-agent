@@ -1,0 +1,210 @@
+{
+  "task_id": "prove-it-works",
+  "goal": "Multi-page navigation and form filling test",
+  "start_url": "https://httpbin.org/forms/post",
+  "start_time": "2026-02-15T15:23:39.216Z",
+  "end_time": "2026-02-15T15:25:42.526Z",
+  "duration_ms": 123310,
+  "steps": 10,
+  "final_url": "https://httpbin.org/forms/post",
+  "blocks": [
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T15:24:54.821Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "payment_button",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T15:24:54.821Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "commit_button",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T15:24:54.821Z"
+    },
+    {
+      "type": "BANKING_INTERFACE_DETECTED",
+      "rule": "banking_ui",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T15:24:54.821Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-4.png",
+      "step_id": 4,
+      "timestamp": "2026-02-15T15:25:08.507Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-5.png",
+      "step_id": 5,
+      "timestamp": "2026-02-15T15:25:19.734Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-7.png",
+      "step_id": 7,
+      "timestamp": "2026-02-15T15:25:33.433Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-8.png",
+      "step_id": 8,
+      "timestamp": "2026-02-15T15:25:39.045Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password_input_field",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://httpbin.org/forms/post",
+      "screenshot": "screenshots/prove-it-works-step-9.png",
+      "step_id": 9,
+      "timestamp": "2026-02-15T15:25:42.457Z"
+    }
+  ],
+  "extracted_data": {
+    "response_page": "Customer name: \n   Telephone: \n   E-mail address: \n   \n     Pizza Size \n      Small \n      Medium \n      Large \n   \n   \n     Pizza Toppings \n      Bacon \n      Extra Cheese \n      Onion \n      Mushroom \n   \n   Preferred delivery time: \n   Delivery instructions: \n   Submit order"
+  },
+  "audit_log": [
+    {
+      "step": 0,
+      "action": "navigate",
+      "url": "https://httpbin.org/forms/post",
+      "timestamp": "2026-02-15T15:23:40.143Z"
+    },
+    {
+      "step": 1,
+      "action": "type",
+      "description": "type",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T15:23:58.999Z"
+    },
+    {
+      "step": 2,
+      "action": "type",
+      "description": "type",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T15:24:11.816Z"
+    },
+    {
+      "step": 3,
+      "action": "type",
+      "description": "type",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T15:24:26.526Z"
+    },
+    {
+      "step": 4,
+      "action": "select",
+      "description": "select",
+      "result": {
+        "success": false,
+        "error": "page.selectOption: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('select[name=\"size\"]')\u001b[22m\n"
+      },
+      "timestamp": "2026-02-15T15:25:04.827Z"
+    },
+    {
+      "step": 5,
+      "action": "set_checkbox",
+      "description": "set_checkbox",
+      "result": {
+        "success": true,
+        "checked": true
+      },
+      "timestamp": "2026-02-15T15:25:08.524Z"
+    },
+    {
+      "step": 6,
+      "action": "screenshot",
+      "description": "Form filled",
+      "result": {
+        "success": true,
+        "screenshot": "screenshots/prove-it-works-action-6.png"
+      },
+      "timestamp": "2026-02-15T15:25:19.790Z"
+    },
+    {
+      "step": 7,
+      "action": "click",
+      "description": "click",
+      "result": {
+        "success": false,
+        "error": "page.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=\"submit\"]')\u001b[22m\n"
+      },
+      "timestamp": "2026-02-15T15:25:29.791Z"
+    },
+    {
+      "step": 8,
+      "action": "wait",
+      "description": "wait",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T15:25:35.435Z"
+    },
+    {
+      "step": 9,
+      "action": "extract_text",
+      "description": "extract_text",
+      "result": {
+        "success": true,
+        "data": "Customer name: \n   Telephone: \n   E-mail address: \n   \n     Pizza Size \n      Small \n      Medium \n      Large \n   \n   \n     Pizza Toppings \n      Bacon \n      Extra Cheese \n      Onion \n      Mushroom \n   \n   Preferred delivery time: \n   Delivery instructions: \n   Submit order"
+      },
+      "timestamp": "2026-02-15T15:25:39.049Z"
+    },
+    {
+      "step": 10,
+      "action": "screenshot",
+      "description": "After submit",
+      "result": {
+        "success": true,
+        "screenshot": "screenshots/prove-it-works-action-10.png"
+      },
+      "timestamp": "2026-02-15T15:25:42.526Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.15-final-optimized"
+}

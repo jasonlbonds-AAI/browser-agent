@@ -1,0 +1,93 @@
+{
+  "cookies": [
+    {
+      "name": "WMF-Last-Access",
+      "value": "13-Feb-2026",
+      "domain": "wikipedia.org",
+      "path": "/",
+      "expires": 1773831973.855219,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "WMF-Last-Access-Global",
+      "value": "13-Feb-2026",
+      "domain": ".wikipedia.org",
+      "path": "/",
+      "expires": 1773831973.856413,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "GeoIP",
+      "value": "US:FL:Odessa:28.19:-82.59:v4",
+      "domain": ".wikipedia.org",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NetworkProbeLimit",
+      "value": "0.001",
+      "domain": "wikipedia.org",
+      "path": "/",
+      "expires": 1771004924.85665,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "WMF-Last-Access",
+      "value": "13-Feb-2026",
+      "domain": "www.wikipedia.org",
+      "path": "/",
+      "expires": 1773791656.958839,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "NetworkProbeLimit",
+      "value": "0.001",
+      "domain": "www.wikipedia.org",
+      "path": "/",
+      "expires": 1771004924.95903,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "None"
+    },
+    {
+      "name": "WMF-Uniq",
+      "value": "_bLw8TCSgYk_EzDSS_c48AMGAAEBAFvdnROlZ02wzLYT40zUxWEWeWJyp9G3zbCi",
+      "domain": ".wikipedia.org",
+      "path": "/",
+      "expires": 1802519656.959079,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "None"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://www.wikipedia.org",
+      "localStorage": [
+        {
+          "name": "portal_test_group_expires",
+          "value": "1771002225121"
+        },
+        {
+          "name": "translationHash",
+          "value": "1ba06d2c"
+        },
+        {
+          "name": "portal_session_id",
+          "value": "f4852b1500ed9071"
+        }
+      ]
+    }
+  ]
+}

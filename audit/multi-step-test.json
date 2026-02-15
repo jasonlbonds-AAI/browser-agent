@@ -1,0 +1,138 @@
+{
+  "task_id": "multi-step-test",
+  "goal": "Test automation capabilities",
+  "start_url": "https://example.com",
+  "start_time": "2026-02-15T01:09:56.490Z",
+  "end_time": "2026-02-15T01:10:27.647Z",
+  "duration_ms": 31157,
+  "steps": 3,
+  "final_url": "https://example.com/",
+  "blocks": [
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T01:10:15.495Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T01:10:15.495Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-1.png",
+      "step_id": 1,
+      "timestamp": "2026-02-15T01:10:19.283Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-1.png",
+      "step_id": 1,
+      "timestamp": "2026-02-15T01:10:19.283Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-2.png",
+      "step_id": 2,
+      "timestamp": "2026-02-15T01:10:22.862Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-2.png",
+      "step_id": 2,
+      "timestamp": "2026-02-15T01:10:22.862Z"
+    },
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T01:10:27.647Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/multi-step-test-step-3.png",
+      "step_id": 3,
+      "timestamp": "2026-02-15T01:10:27.647Z"
+    }
+  ],
+  "extracted_data": {
+    "page_title": "Example Domain",
+    "all_links": [
+      "https://iana.org/domains/example"
+    ]
+  },
+  "audit_log": [
+    {
+      "step": 0,
+      "action": "navigate",
+      "url": "https://example.com",
+      "timestamp": "2026-02-15T01:09:57.179Z"
+    },
+    {
+      "step": 1,
+      "action": "extract_text",
+      "description": "Get page title",
+      "result": {
+        "success": true,
+        "data": "Example Domain"
+      },
+      "timestamp": "2026-02-15T01:10:15.513Z"
+    },
+    {
+      "step": 2,
+      "action": "extract_links",
+      "description": "Get all links",
+      "result": {
+        "success": true,
+        "data": [
+          "https://iana.org/domains/example"
+        ]
+      },
+      "timestamp": "2026-02-15T01:10:19.298Z"
+    },
+    {
+      "step": 3,
+      "action": "scroll",
+      "description": "Scroll down",
+      "result": {
+        "success": true
+      },
+      "timestamp": "2026-02-15T01:10:22.864Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.15-automation-engine"
+}

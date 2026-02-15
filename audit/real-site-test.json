@@ -1,0 +1,45 @@
+{
+  "task_id": "real-site-test",
+  "start_url": "https://www.wikipedia.org",
+  "duration_ms": 17393,
+  "final_url": "https://en.wikipedia.org/wiki/Special:Search?search=Hawaii+hotels&go=Go&ns0=1",
+  "audit": [
+    {
+      "step": 1,
+      "action": "type",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 3,
+      "action": "wait",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 4,
+      "action": "extract_text",
+      "result": {
+        "success": true,
+        "data": "Search results"
+      }
+    },
+    {
+      "step": 5,
+      "action": "extract_text",
+      "result": {
+        "success": false,
+        "error": "locator.textContent: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('.mw-parser-output p:first-of-type')\u001b[22m\n"
+      }
+    }
+  ]
+}

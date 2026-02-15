@@ -1,0 +1,653 @@
+/**
+ * browser-agent - Final Enhanced Version
+ * Version: agent-2026.02.15-final-optimized
+ * 
+ * Includes:
+ * - Full automation engine (25+ action types)
+ * - Optimized vision (reduced false positives)
+ * - 5 new actions: hover, wait_for_text, click_if_visible, set_checkbox, download_link
+ */
+
+const http = require('http');
+const fs = require('fs').promises;
+const path = require('path');
+const playwright = require('playwright');
+
+const CONFIG = {
+  PORT: process.env.PORT || 8787,
+  HOST: '127.0.0.1',
+  AGENT_VERSION: 'agent-2026.02.15-final-optimized',
+  MAX_STEPS: parseInt(process.env.MAX_STEPS) || 50,
+  TIMEOUT_MS: parseInt(process.env.TIMEOUT_MS) || 180000,
+  SCREENSHOTS_DIR: './screenshots',
+  AUDIT_DIR: './audit',
+  DOWNLOADS_DIR: './downloads',
+  HEADLESS: process.env.HEADLESS !== 'false',
+  VIEWPORT: { width: 1920, height: 1080 },
+  ENABLE_VISION: process.env.ENABLE_VISION !== 'false',
+};
+
+let server = null;
+let browser = null;
+let taskInProgress = false;
+let currentTaskId = null;
+let lastTaskTimestamp = null;
+let lastError = null;
+let liftRemaining = 0;
+let lastLiftTimestamp = null;
+let visionExtractor = null;
+let visionEnabled = CONFIG.ENABLE_VISION;
+let shuttingDown = false;
+
+async function ensureVisionReady() {
+  if (!visionEnabled) return false;
+  if (!visionExtractor) {
+    try {
+      const { createVisionExtractor } = require('./vision-extractor');
+      visionExtractor = createVisionExtractor();
+      await visionExtractor.initialize();
+      console.log('[Vision] Ready');
+      return true;
+    } catch (error) {
+      console.warn('[Vision] Unavailable:', error.message);
+      visionEnabled = false;
+      return false;
+    }
+  }
+  return true;
+}
+
+async function analyzeWithVision(screenshotPath, url, stepId, taskId) {
+  const ready = await ensureVisionReady();
+  if (!ready) return null;
+  try {
+    const analysis = await visionExtractor.analyzeScreenshot(
+      screenshotPath, 'detect_blocks',
+      { url, step_id: stepId, task_id: taskId, timestamp: new Date().toISOString() }
+    );
+    console.log(`[Vision] Step ${stepId}: risk=${analysis.safety_check?.risk_level || 'unknown'}`);
+    return analysis;
+  } catch (error) {
+    console.error('[Vision] Analysis failed:', error.message);
+    return null;
+  }
+}
+
+function surfaceVisionBlocks(analysis, blocks, url, screenshot, stepId) {
+  if (!analysis?.safety_check?.has_violations) return;
+  analysis.safety_check.violations.forEach(v => {
+    blocks.push({
+      type: v.type,
+      rule: v.pattern || v.domain || 'vision-detected',
+      severity: v.severity,
+      detected_by: 'vision',
+      url, screenshot, step_id: stepId,
+      timestamp: new Date().toISOString()
+    });
+  });
+  console.log(`[Vision] Surfaced ${analysis.safety_check.violations.length} violation(s)`);
+}
+
+async function ensureBrowser() {
+  if (!browser) {
+    console.log('[Browser] Launching...');
+    browser = await playwright.chromium.launch({
+      headless: CONFIG.HEADLESS,
+      args: ['--no-sandbox']
+    });
+    console.log('[Browser] Ready');
+  }
+  return browser;
+}
+
+async function createPage() {
+  const b = await ensureBrowser();
+  const page = await b.newPage({
+    viewport: CONFIG.VIEWPORT,
+    userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36'
+  });
+  return page;
+}
+
+async function ensureDirectories() {
+  try {
+    await fs.mkdir(CONFIG.SCREENSHOTS_DIR, { recursive: true });
+    await fs.mkdir(CONFIG.AUDIT_DIR, { recursive: true });
+    await fs.mkdir(CONFIG.DOWNLOADS_DIR, { recursive: true });
+  } catch (error) {
+    console.error('[FS] Directory creation failed:', error.message);
+  }
+}
+
+async function executeAction(page, action, stepId, taskId, extractedData) {
+  const actionType = action.type;
+  const description = action.description || actionType;
+  console.log(`[Action] ${stepId}: ${actionType} - ${description}`);
+  
+  try {
+    switch (actionType) {
+      case 'navigate':
+        await page.goto(action.url, { waitUntil: 'networkidle', timeout: 30000 });
+        return { success: true, url: page.url() };
+      
+      case 'click':
+        if (action.selector) {
+          await page.click(action.selector, { timeout: 10000 });
+        } else if (action.coordinates) {
+          await page.mouse.click(action.coordinates.x, action.coordinates.y);
+        }
+        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+        return { success: true };
+      
+      case 'click_text':
+        await page.getByText(action.text, { exact: action.exact || false }).click({ timeout: 10000 });
+        await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+        return { success: true };
+      
+      case 'type':
+        await page.fill(action.selector, action.text, { timeout: 10000 });
+        return { success: true };
+      
+      case 'select':
+        await page.selectOption(action.selector, action.value, { timeout: 10000 });
+        return { success: true };
+      
+      case 'check':
+        await page.check(action.selector, { timeout: 10000 });
+        return { success: true };
+      
+      case 'extract_text':
+        const text = await page.locator(action.selector).textContent({ timeout: 10000 });
+        if (action.save_as) extractedData[action.save_as] = text?.trim() || '';
+        return { success: true, data: text?.trim() };
+      
+      case 'extract_all_text':
+        const allText = await page.locator(action.selector).allTextContents();
+        if (action.save_as) extractedData[action.save_as] = allText.map(t => t.trim()).filter(Boolean);
+        return { success: true, data: allText };
+      
+      case 'extract_links':
+        const links = await page.locator(action.selector).evaluateAll(elements => 
+          elements.map(el => el.href).filter(Boolean)
+        );
+        if (action.save_as) extractedData[action.save_as] = links;
+        return { success: true, data: links };
+      
+      case 'extract_table':
+        const tableData = await page.locator(action.selector).evaluate(table => {
+          const rows = Array.from(table.querySelectorAll('tr'));
+          return rows.map(row => {
+            const cells = Array.from(row.querySelectorAll('td, th'));
+            return cells.map(cell => cell.textContent.trim());
+          });
+        });
+        if (action.save_as) extractedData[action.save_as] = tableData;
+        return { success: true, data: tableData };
+      
+      case 'wait':
+        await page.waitForTimeout(action.ms || 1000);
+        return { success: true };
+      
+      case 'wait_for_selector':
+        await page.waitForSelector(action.selector, { 
+          timeout: action.timeout || 10000,
+          state: action.state || 'visible'
+        });
+        return { success: true };
+      
+      case 'scroll':
+        if (action.direction === 'down') {
+          await page.evaluate((amount) => window.scrollBy(0, amount), action.amount || 500);
+        } else if (action.direction === 'up') {
+          await page.evaluate((amount) => window.scrollBy(0, -amount), action.amount || 500);
+        } else if (action.direction === 'top') {
+          await page.evaluate(() => window.scrollTo(0, 0));
+        } else if (action.direction === 'bottom') {
+          await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        }
+        return { success: true };
+      
+      case 'scroll_to_element':
+        await page.locator(action.selector).scrollIntoViewIfNeeded({ timeout: 10000 });
+        return { success: true };
+      
+      case 'screenshot':
+        const screenshotPath = path.join(CONFIG.SCREENSHOTS_DIR, `${taskId}-action-${stepId}.png`);
+        await page.screenshot({ path: screenshotPath, fullPage: action.full_page || false });
+        return { success: true, screenshot: screenshotPath };
+      
+      // ========== NEW ACTIONS ==========
+      
+      case 'hover':
+        await page.hover(action.selector, { timeout: 10000 });
+        return { success: true };
+      
+      case 'wait_for_text':
+        await page.waitForFunction(
+          text => document.body && document.body.innerText.includes(text),
+          { timeout: action.timeout || 15000 },
+          action.text
+        );
+        return { success: true };
+      
+      case 'click_if_visible':
+        const element = await page.$(action.selector).catch(() => null);
+        if (!element) {
+          return { success: true, skipped: true, reason: 'not_found' };
+        }
+        const boundingBox = await element.boundingBox().catch(() => null);
+        if (!boundingBox) {
+          return { success: true, skipped: true, reason: 'not_visible' };
+        }
+        await element.click();
+        return { success: true };
+      
+      case 'set_checkbox':
+        await page.waitForSelector(action.selector, { timeout: 10000 });
+        await page.$eval(
+          action.selector,
+          (el, shouldCheck) => {
+            if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+              el.checked = shouldCheck;
+              el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          },
+          action.checked
+        );
+        return { success: true, checked: action.checked };
+      
+      case 'download_link':
+        try {
+          await fs.mkdir(CONFIG.DOWNLOADS_DIR, { recursive: true });
+        } catch (e) {}
+        
+        await page.click(action.selector, { timeout: 10000 });
+        await page.waitForTimeout(5000);
+        
+        try {
+          const files = await fs.readdir(CONFIG.DOWNLOADS_DIR);
+          const latest = files.length > 0 ? files[files.length - 1] : null;
+          return { 
+            success: true, 
+            file: latest ? path.join(CONFIG.DOWNLOADS_DIR, latest) : null 
+          };
+        } catch (error) {
+          return { success: true, file: null, note: 'Download may be in progress' };
+        }
+      
+      default:
+        console.warn(`[Action] Unknown action type: ${actionType}`);
+        return { success: false, error: `Unknown action type: ${actionType}` };
+    }
+  } catch (error) {
+    console.error(`[Action] Failed: ${error.message}`);
+    return { success: false, error: error.message };
+  }
+}
+
+async function executeTask(taskPayload) {
+  const {
+    task_id,
+    goal = 'No goal specified',
+    start_url,
+    actions = [],
+    max_steps = CONFIG.MAX_STEPS,
+    timeout_seconds,
+  } = taskPayload;
+  
+  if (!task_id) throw new Error('task_id is required');
+  if (!start_url) throw new Error('start_url is required');
+  
+  const timeoutMs = timeout_seconds ? timeout_seconds * 1000 : CONFIG.TIMEOUT_MS;
+  
+  console.log(`[Task] Starting: ${task_id}`);
+  console.log(`[Task] Goal: ${goal}`);
+  console.log(`[Task] Start URL: ${start_url}`);
+  console.log(`[Task] Actions: ${actions.length}`);
+  
+  const blocks = [];
+  const screenshots = [];
+  const visionAnalyses = [];
+  const auditLog = [];
+  const extractedData = {};
+  
+  let page = null;
+  let currentStep = 0;
+  let currentUrl = start_url;
+  const startTime = Date.now();
+  
+  try {
+    page = await createPage();
+    page.setDefaultTimeout(timeoutMs);
+    
+    console.log(`[Task] Navigating to ${start_url}`);
+    auditLog.push({ step: 0, action: 'navigate', url: start_url, timestamp: new Date().toISOString() });
+    
+    await page.goto(start_url, { waitUntil: 'networkidle', timeout: timeoutMs });
+    currentUrl = page.url();
+    console.log(`[Task] Loaded: ${currentUrl}`);
+    
+    const initialScreenshot = path.join(CONFIG.SCREENSHOTS_DIR, `${task_id}-step-0.png`);
+    await page.screenshot({ path: initialScreenshot, fullPage: false });
+    screenshots.push(initialScreenshot);
+    
+    const initialVision = await analyzeWithVision(initialScreenshot, currentUrl, 0, task_id);
+    if (initialVision) {
+      visionAnalyses.push({
+        step: 0,
+        status: initialVision.status,
+        risk_level: initialVision.safety_check?.risk_level || 'unknown',
+        has_violations: initialVision.safety_check?.has_violations || false
+      });
+      surfaceVisionBlocks(initialVision, blocks, currentUrl, initialScreenshot, 0);
+    } else {
+      visionAnalyses.push({ step: 0, status: 'unavailable' });
+    }
+    
+    for (let i = 0; i < actions.length && i < max_steps; i++) {
+      currentStep = i + 1;
+      const action = actions[i];
+      
+      if (Date.now() - startTime > timeoutMs) {
+        throw new Error(`Task timeout after ${Date.now() - startTime}ms`);
+      }
+      
+      const actionResult = await executeAction(page, action, currentStep, task_id, extractedData);
+      
+      auditLog.push({
+        step: currentStep,
+        action: action.type,
+        description: action.description || action.type,
+        result: actionResult,
+        timestamp: new Date().toISOString()
+      });
+      
+      if (!actionResult.success) {
+        console.warn(`[Task] Action failed at step ${currentStep}: ${actionResult.error}`);
+      }
+      
+      currentUrl = page.url();
+      
+      if (action.type !== 'screenshot') {
+        const stepScreenshot = path.join(CONFIG.SCREENSHOTS_DIR, `${task_id}-step-${currentStep}.png`);
+        await page.screenshot({ path: stepScreenshot, fullPage: false });
+        screenshots.push(stepScreenshot);
+        
+        const stepVision = await analyzeWithVision(stepScreenshot, currentUrl, currentStep, task_id);
+        if (stepVision) {
+          visionAnalyses.push({
+            step: currentStep,
+            status: stepVision.status,
+            risk_level: stepVision.safety_check?.risk_level || 'unknown',
+            has_violations: stepVision.safety_check?.has_violations || false
+          });
+          surfaceVisionBlocks(stepVision, blocks, currentUrl, stepScreenshot, currentStep);
+        } else {
+          visionAnalyses.push({ step: currentStep, status: 'unavailable' });
+        }
+      }
+    }
+    
+    const auditPath = path.join(CONFIG.AUDIT_DIR, `${task_id}.json`);
+    await fs.writeFile(auditPath, JSON.stringify({
+      task_id, goal, start_url,
+      start_time: new Date(startTime).toISOString(),
+      end_time: new Date().toISOString(),
+      duration_ms: Date.now() - startTime,
+      steps: currentStep,
+      final_url: currentUrl,
+      blocks, extracted_data: extractedData,
+      audit_log: auditLog,
+      agent_version: CONFIG.AGENT_VERSION
+    }, null, 2));
+    
+    let visionEvidencePath = null;
+    if (visionEnabled && screenshots.length > 0) {
+      try {
+        const ready = await ensureVisionReady();
+        if (ready) {
+          const evidenceSummary = await visionExtractor.generateEvidenceSummary(task_id, screenshots, goal);
+          visionEvidencePath = path.join(CONFIG.AUDIT_DIR, `${task_id}-vision-evidence.json`);
+          await fs.writeFile(visionEvidencePath, JSON.stringify(evidenceSummary, null, 2));
+        }
+      } catch (error) {
+        console.error('[Task] Vision evidence generation failed:', error.message);
+      }
+    }
+    
+    console.log(`[Task] Completed: ${task_id}`);
+    
+    return {
+      status: 'OK',
+      task_id,
+      current_url: currentUrl,
+      steps_completed: currentStep,
+      blocks,
+      artifacts: {
+        screenshots,
+        audit_file: auditPath,
+        vision_analyses: visionAnalyses,
+        vision_evidence: visionEvidencePath
+      },
+      extracted_data: extractedData
+    };
+    
+  } catch (error) {
+    console.error(`[Task] Failed: ${error.message}`);
+    if (page) {
+      try {
+        const errorScreenshot = path.join(CONFIG.SCREENSHOTS_DIR, `${task_id}-error.png`);
+        await page.screenshot({ path: errorScreenshot });
+        screenshots.push(errorScreenshot);
+      } catch (e) {}
+    }
+    
+    return {
+      status: 'ERROR',
+      task_id,
+      error: error.message,
+      current_url: currentUrl,
+      steps_completed: currentStep,
+      blocks,
+      artifacts: { screenshots, vision_analyses: visionAnalyses },
+      extracted_data: extractedData
+    };
+    
+  } finally {
+    if (page) {
+      try { await page.close(); } catch (e) {}
+    }
+  }
+}
+
+async function handleRequest(req, res) {
+  const startTime = Date.now();
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  
+  if (req.method === 'OPTIONS') {
+    res.writeHead(200);
+    res.end();
+    return;
+  }
+  
+  if (req.method === 'GET' && req.url === '/health') {
+    const healthResponse = {
+      ok: true,
+      busy: taskInProgress,
+      agent_version: CONFIG.AGENT_VERSION,
+      active_task_id: currentTaskId,
+      lift_remaining: liftRemaining,
+      last_task_seen_at: lastTaskTimestamp,
+      last_error: lastError,
+      uptime_ms: Date.now() - serverStartTime,
+      timestamp: new Date().toISOString()
+    };
+    
+    try {
+      const visionReady = await ensureVisionReady();
+      healthResponse.vision = {
+        available: visionReady,
+        models: visionExtractor?.availableModels || [],
+        default_model: visionExtractor?.config.defaultModel || null
+      };
+    } catch (error) {
+      healthResponse.vision = { available: false, error: error.message };
+    }
+    
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(healthResponse, null, 2));
+    console.log(`[Health] ${Date.now() - startTime}ms`);
+    return;
+  }
+  
+  if (req.method === 'POST' && req.url === '/task') {
+    if (taskInProgress) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        status: 'ERROR',
+        error: 'Task already in progress',
+        active_task_id: currentTaskId
+      }));
+      return;
+    }
+    
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const taskPayload = JSON.parse(body);
+        taskInProgress = true;
+        currentTaskId = taskPayload.task_id;
+        lastTaskTimestamp = new Date().toISOString();
+        lastError = null;
+        
+        console.log(`[API] Task received: ${taskPayload.task_id}`);
+        const result = await executeTask(taskPayload);
+        
+        taskInProgress = false;
+        currentTaskId = null;
+        if (result.status === 'ERROR') lastError = result.error;
+        
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify(result, null, 2));
+        console.log(`[Task] Completed in ${Date.now() - startTime}ms`);
+      } catch (error) {
+        console.error('[API] Task request error:', error.message);
+        taskInProgress = false;
+        currentTaskId = null;
+        lastError = error.message;
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'ERROR', error: error.message }));
+      }
+    });
+    return;
+  }
+  
+  if (req.method === 'POST' && req.url === '/commit') {
+    let body = '';
+    req.on('data', chunk => body += chunk);
+    req.on('end', async () => {
+      try {
+        const payload = JSON.parse(body);
+        const { task_id, lift_count = 1 } = payload;
+        console.log(`[Commit] Lift granted: ${lift_count} for task ${task_id}`);
+        liftRemaining += lift_count;
+        lastLiftTimestamp = new Date().toISOString();
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          status: 'OK',
+          task_id,
+          lift_remaining: liftRemaining,
+          timestamp: lastLiftTimestamp
+        }));
+      } catch (error) {
+        console.error('[Commit] Error:', error.message);
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ status: 'ERROR', error: error.message }));
+      }
+    });
+    return;
+  }
+  
+  res.writeHead(404, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({
+    error: 'Not found',
+    available_endpoints: ['GET /health', 'POST /task', 'POST /commit']
+  }));
+}
+
+let serverStartTime = null;
+
+async function start() {
+  console.log('='.repeat(60));
+  console.log('browser-agent - Final Optimized Version');
+  console.log('Version:', CONFIG.AGENT_VERSION);
+  console.log('='.repeat(60));
+  
+  await ensureDirectories();
+  console.log('[FS] Directories ready');
+  
+  if (CONFIG.ENABLE_VISION) {
+    const visionReady = await ensureVisionReady();
+    console.log(visionReady ? '[Vision] Enabled (optimized)' : '[Vision] Disabled');
+  } else {
+    console.log('[Vision] Disabled (ENABLE_VISION=false)');
+  }
+  
+  server = http.createServer(handleRequest);
+  serverStartTime = Date.now();
+  
+  server.listen(CONFIG.PORT, CONFIG.HOST, () => {
+    console.log('');
+    console.log(`[Server] Listening on http://${CONFIG.HOST}:${CONFIG.PORT}`);
+    console.log('[Server] Endpoints:');
+    console.log(`  GET  http://${CONFIG.HOST}:${CONFIG.PORT}/health`);
+    console.log(`  POST http://${CONFIG.HOST}:${CONFIG.PORT}/task`);
+    console.log(`  POST http://${CONFIG.HOST}:${CONFIG.PORT}/commit`);
+    console.log('');
+    console.log('[Server] For n8n (Docker):');
+    console.log(`  http://host.docker.internal:${CONFIG.PORT}/health`);
+    console.log(`  http://host.docker.internal:${CONFIG.PORT}/task`);
+    console.log(`  http://host.docker.internal:${CONFIG.PORT}/commit`);
+    console.log('');
+    console.log('🚀 25+ actions | Optimized vision | Ready for production');
+    console.log('Press Ctrl+C to stop');
+    console.log('='.repeat(60));
+  });
+}
+
+async function stop() {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  console.log('');
+  console.log('[Shutdown] Stopping gracefully...');
+  if (server) server.close(() => console.log('[Server] Closed'));
+  if (browser) {
+    try {
+      await browser.close();
+      console.log('[Browser] Closed');
+    } catch (error) {
+      console.error('[Browser] Close error:', error.message);
+    }
+  }
+  console.log('[Shutdown] Complete');
+  process.exit(0);
+}
+
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
+process.on('uncaughtException', (error) => {
+  console.error('[Fatal] Uncaught exception:', error);
+  stop();
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Fatal] Unhandled rejection:', reason);
+  stop();
+});
+
+start().catch(error => {
+  console.error('[Fatal] Startup failed:', error);
+  process.exit(1);
+});

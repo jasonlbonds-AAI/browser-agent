@@ -1,0 +1,62 @@
+{
+  "task_id": "kona-hotels-search",
+  "start_url": "https://www.google.com/travel/hotels",
+  "duration_ms": 38169,
+  "final_url": "https://www.google.com/travel/search?qs=OAA&ved=0CAAQ5JsGahcKEwiQ_ODW6duSAxUAAAAAHQAAAAAQBg",
+  "audit": [
+    {
+      "step": 1,
+      "action": "wait_for_selector",
+      "result": {
+        "success": false,
+        "error": "page.waitForSelector: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[placeholder*=\"Where\"], input[aria-label*=\"Where\"]') to be visible\u001b[22m\n"
+      }
+    },
+    {
+      "step": 2,
+      "action": "type",
+      "result": {
+        "success": false,
+        "error": "page.fill: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('input[placeholder*=\"Where\"], input[aria-label*=\"Where\"]')\u001b[22m\n"
+      }
+    },
+    {
+      "step": 3,
+      "action": "wait",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 4,
+      "action": "click_if_visible",
+      "result": {
+        "success": true,
+        "skipped": true
+      }
+    },
+    {
+      "step": 5,
+      "action": "wait",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 6,
+      "action": "screenshot",
+      "result": {
+        "success": true,
+        "screenshot": "./screenshots/1771169836632.png"
+      }
+    },
+    {
+      "step": 7,
+      "action": "extract_text",
+      "result": {
+        "success": false,
+        "error": "locator.textContent: Error: strict mode violation: locator('.kCsInf') resolved to 12 elements:\n    1) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('.kCsInf').first()\n    2) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(5) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    3) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(6) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    4) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(8) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    5) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(9) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    6) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(10) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    7) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(11) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    8) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(12) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    9) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(13) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    10) <div class=\"kCsInf ZJqrAd qiy8jf\">…</div> aka locator('c-wiz:nth-child(14) > .uaTTDe > .pjDrrc > .cxc95d > .kCsInf')\n    ...\n\nCall log:\n\u001b[2m  - waiting for locator('.kCsInf')\u001b[22m\n"
+      }
+    }
+  ]
+}

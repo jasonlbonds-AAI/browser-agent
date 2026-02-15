@@ -1,0 +1,41 @@
+{
+  "task_id": "test-001",
+  "goal": "Test navigation with vision",
+  "start_url": "https://example.com",
+  "start_time": "2026-02-15T00:49:32.413Z",
+  "end_time": "2026-02-15T00:49:52.868Z",
+  "duration_ms": 20455,
+  "steps": 1,
+  "final_url": "https://example.com/",
+  "blocks": [
+    {
+      "type": "SENSITIVE_CONTENT_DETECTED",
+      "rule": "password",
+      "severity": "high",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/test-001-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T00:49:52.868Z"
+    },
+    {
+      "type": "COMMIT_BOUNDARY_DETECTED",
+      "rule": "pay",
+      "severity": "medium",
+      "detected_by": "vision",
+      "url": "https://example.com/",
+      "screenshot": "screenshots/test-001-step-0.png",
+      "step_id": 0,
+      "timestamp": "2026-02-15T00:49:52.868Z"
+    }
+  ],
+  "audit_log": [
+    {
+      "step": 0,
+      "action": "navigate",
+      "url": "https://example.com",
+      "timestamp": "2026-02-15T00:49:35.450Z"
+    }
+  ],
+  "agent_version": "agent-2026.02.14-vision-phase2"
+}

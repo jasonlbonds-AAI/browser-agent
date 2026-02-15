@@ -1,0 +1,181 @@
+{
+  "cookies": [
+    {
+      "name": "BIGipServerPRD1_cul.origin-secure.espresso.cruisingpower.com",
+      "value": "1042551468.43578.0000",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__sn",
+      "value": "1",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1802538555,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main_ses_id",
+      "value": "1771002441376%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004355,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "JSESPPRDA",
+      "value": "0000Ah57jfHjjXo3U8pJPGZj8RW:010402PA",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_fid",
+      "value": "09A839B5E0142925-115C16016DFF76D1",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1805562555.063686,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main_vapi_domain",
+      "value": "cruisingpower.com",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1802538555,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_cc",
+      "value": "true",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_vi",
+      "value": "[CS]v1|34C7AD2AC3C6CA28-60001841A18F1422[CE]",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1805562555.121978,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__ss",
+      "value": "0%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004355,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__pn",
+      "value": "3%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004355,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_sq",
+      "value": "%5B%5BB%5D%5D",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_splunk_rum_sid",
+      "value": "%7B%22expiresAt%22%3A1771003453724%2C%22id%22%3A%220733e6074b816aa12af4f1d1dc92811f%22%2C%22startTime%22%3A1771002441059%2C%22rt%22%3A%22rrweb%22%2C%22inactive%22%3Afalse%7D",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": 1771003454.592667,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "utag_main__se",
+      "value": "12%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004355,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__st",
+      "value": "1771004355062%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004355,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__prevpage",
+      "value": "home: home%3Bexp-1771006155063",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771006155,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://secure.cruisingpower.com",
+      "localStorage": [
+        {
+          "name": "mantine-color-scheme-value",
+          "value": "light"
+        },
+        {
+          "name": "@secure.s.lastActiveTime",
+          "value": "U2FsdGVkX18rqz9tMoXnbEDl3KQQ24aQ7r+3tJSApBU="
+        },
+        {
+          "name": "@secure.s.jwt",
+          "value": "U2FsdGVkX18AJgNzDXVIHSBEBw/8CfRnQK+SxvlgBteuT9b+SzkulrCosrj6X9GzGVb5OfwIaQw8pqpYuZ7zEnaX8nDdQNyP3KZ7xJ5wqh2betQQ3QaQYugHT2Z2NvFdaTXEkDS8VbCrNP+eytqKkDHPQIRsugTr+8yAcUpTZmJGj3y+g/XALOwYyImEpzGZnVh6L3m7P2q5/+E24R4MJIJfbM506jqxSuE7y/OkToyB66XZC9rfHs0nh4O+R+C69TQK7uVBHwfdqjQCiktrK2lSCEwKetaSXoqSqzJsLKg="
+        },
+        {
+          "name": "super-user-form-storage",
+          "value": "{\"state\":{\"phone\":\"\",\"abta\":\"\"},\"version\":0}"
+        },
+        {
+          "name": "@secure.s.loginTime",
+          "value": "U2FsdGVkX19iebgWS5aoKU95MoB/CpRywCorj6VYah0="
+        }
+      ]
+    }
+  ]
+}

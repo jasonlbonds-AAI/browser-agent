@@ -1,0 +1,5 @@
+# Remove vision blocks entirely - no automatic blocking
+# Remove domain blocking - you navigate where you want
+# Remove commit boundary blocking - you decide when to commit
+# Remove password field blocking - you handle credentials
+# Keep only: task validation (task_id required), one-task-at-a-time limit

@@ -1,0 +1,110 @@
+{
+  "task_id": "multi-step-test",
+  "task_goal": "Test automation capabilities",
+  "timestamp": "2026-02-15T01:10:53.266Z",
+  "total_screenshots": 4,
+  "analyses_completed": 4,
+  "safety_summary": {
+    "total_violations": 0,
+    "high_risk_steps": [],
+    "blocked_domains": [],
+    "commit_boundaries": []
+  },
+  "evidence_artifacts": [
+    {
+      "step": 0,
+      "screenshot": "screenshots/multi-step-test-step-0.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/multi-step-test-step-0.png",
+        "timestamp": "2026-02-15T01:10:35.068Z",
+        "page_type": "example",
+        "main_heading": "Example Domain",
+        "interactive_elements": [],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 0
+        }
+      }
+    },
+    {
+      "step": 1,
+      "screenshot": "screenshots/multi-step-test-step-1.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/multi-step-test-step-1.png",
+        "timestamp": "2026-02-15T01:10:39.341Z",
+        "raw_analysis": "**Page Analysis**\n\n### Page Type\nThe page is an example of a \"Page Not Found\" or \"404\" error page.\n\n### Main Heading\nThe main heading is \"Example Domain\".\n\n### Interactive Elements\nThere are no interactive elements visible on this page.\n\n### Forms Present\nThere are no forms present on this page.\n\n### Alerts or Errors\nThere are no error messages or alerts on this page.\n\n### Navigation\nThere is no navigation visible on this page.",
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 1
+        }
+      }
+    },
+    {
+      "step": 2,
+      "screenshot": "screenshots/multi-step-test-step-2.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/multi-step-test-step-2.png",
+        "timestamp": "2026-02-15T01:10:46.239Z",
+        "page_type": "Example Domain",
+        "main_heading": "Example Domain",
+        "interactive_elements": [],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 2
+        }
+      }
+    },
+    {
+      "step": 3,
+      "screenshot": "screenshots/multi-step-test-step-3.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/multi-step-test-step-3.png",
+        "timestamp": "2026-02-15T01:10:53.266Z",
+        "page_type": "example",
+        "main_heading": "Example Domain",
+        "interactive_elements": [],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 3
+        }
+      }
+    }
+  ]
+}

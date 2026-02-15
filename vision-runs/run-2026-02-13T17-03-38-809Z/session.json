@@ -1,0 +1,203 @@
+{
+  "cookies": [
+    {
+      "name": "utag_main__sn",
+      "value": "1",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1802538245,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main_ses_id",
+      "value": "1771002223010%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004045,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "BIGipServerPRD1_cul.origin-secure.espresso.cruisingpower.com",
+      "value": "1008997036.43578.0000",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "SameSite",
+      "value": "None",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": 1771002260.891577,
+      "httpOnly": false,
+      "secure": true,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "JSESPPRDA",
+      "value": "0000RE8to_-t0fc9ClYga-6yB1c:010101PA",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_fid",
+      "value": "37F77F1152528273-2A6E13B56795D6FA",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1805562245.538583,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main_vapi_domain",
+      "value": "cruisingpower.com",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1802538245,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_cc",
+      "value": "true",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__ss",
+      "value": "0%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004045,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_vi",
+      "value": "[CS]v1|34C7ACBB15E3B707-400008CD815029E3[CE]",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1805562245.593462,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ADRUM_BTa",
+      "value": "R:58|g:b62bad6c-b301-48a0-b776-5c828dc6ad09|n:royalcaribbeancruises-prod_72acb322-e294-4f38-bdc9-151a4f93a213",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": 1771002260.891499,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "ADRUM_BT1",
+      "value": "R:58|i:327335|e:236",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": 1771002260.891724,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "s_sq",
+      "value": "%5B%5BB%5D%5D",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": -1,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "_splunk_rum_sid",
+      "value": "%7B%22expiresAt%22%3A1771003145319%2C%22id%22%3A%22778d4df08f5a92013b3daf54685ffb03%22%2C%22startTime%22%3A1771002222664%2C%22rt%22%3A%22rrweb%22%7D",
+      "domain": "secure.cruisingpower.com",
+      "path": "/",
+      "expires": 1771003145.319576,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Strict"
+    },
+    {
+      "name": "utag_main__pn",
+      "value": "2%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004045,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__se",
+      "value": "7%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004045,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__st",
+      "value": "1771004045435%3Bexp-session",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771004045,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    },
+    {
+      "name": "utag_main__prevpage",
+      "value": "login: login%3Bexp-1771005845536",
+      "domain": ".cruisingpower.com",
+      "path": "/",
+      "expires": 1771005845,
+      "httpOnly": false,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "https://secure.cruisingpower.com",
+      "localStorage": [
+        {
+          "name": "mantine-color-scheme-value",
+          "value": "light"
+        },
+        {
+          "name": "@secure.s.lastActiveTime",
+          "value": "U2FsdGVkX1+E4T+jocPSOJaIBfWD+U4NU26NiWr1nxs="
+        },
+        {
+          "name": "super-user-form-storage",
+          "value": "{\"state\":{\"phone\":\"\",\"abta\":\"\"},\"version\":0}"
+        }
+      ]
+    }
+  ]
+}

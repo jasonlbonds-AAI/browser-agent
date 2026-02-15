@@ -1,0 +1,67 @@
+{
+  "task_id": "prove-form-filling",
+  "start_url": "https://httpbin.org/forms/post",
+  "duration_ms": 59550,
+  "final_url": "https://httpbin.org/forms/post",
+  "audit": [
+    {
+      "step": 1,
+      "action": "type",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 2,
+      "action": "type",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 3,
+      "action": "type",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 4,
+      "action": "select",
+      "result": {
+        "success": false,
+        "error": "page.selectOption: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('select[name=\"size\"]')\u001b[22m\n"
+      }
+    },
+    {
+      "step": 5,
+      "action": "set_checkbox",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 6,
+      "action": "click",
+      "result": {
+        "success": false,
+        "error": "page.click: Timeout 15000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('button[type=\"submit\"]')\u001b[22m\n"
+      }
+    },
+    {
+      "step": 7,
+      "action": "wait",
+      "result": {
+        "success": true
+      }
+    },
+    {
+      "step": 8,
+      "action": "extract_text",
+      "result": {
+        "success": false,
+        "error": "locator.textContent: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('pre')\u001b[22m\n"
+      }
+    }
+  ]
+}

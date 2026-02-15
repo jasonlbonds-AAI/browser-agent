@@ -1,20 +1,18 @@
 {
   "name": "browser-agent",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "version": "2026.02.14-vision-phase2",
+  "description": "Proof-gated browser automation executor with vision integration",
+  "main": "agent.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node agent.js",
-    "verify": "node -e \"require(\\\"fs\\\").createReadStream(\\\"docs/VERIFY.md\\\").pipe(process.stdout)\""
+    "test": "node test-vision.js --quick"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.74.0",
-    "dotenv": "^17.3.1",
-    "playwright": "^1.58.2"
-  }
+    "playwright": "^1.40.0"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "author": "",
+  "license": "UNLICENSED"
 }

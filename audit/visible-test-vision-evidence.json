@@ -1,0 +1,92 @@
+{
+  "task_id": "visible-test",
+  "task_goal": "Watch the browser work",
+  "timestamp": "2026-02-15T15:09:40.271Z",
+  "total_screenshots": 3,
+  "analyses_completed": 3,
+  "safety_summary": {
+    "total_violations": 0,
+    "high_risk_steps": [],
+    "blocked_domains": [],
+    "commit_boundaries": []
+  },
+  "evidence_artifacts": [
+    {
+      "step": 0,
+      "screenshot": "screenshots/visible-test-step-0.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/visible-test-step-0.png",
+        "timestamp": "2026-02-15T15:09:26.203Z",
+        "page_type": "web page",
+        "main_heading": "Example Domain",
+        "interactive_elements": [],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 0
+        }
+      }
+    },
+    {
+      "step": 1,
+      "screenshot": "screenshots/visible-test-step-1.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/visible-test-step-1.png",
+        "timestamp": "2026-02-15T15:09:32.988Z",
+        "page_type": "example",
+        "main_heading": "Example Domain",
+        "interactive_elements": [],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 1
+        }
+      }
+    },
+    {
+      "step": 2,
+      "screenshot": "screenshots/visible-test-step-2.png",
+      "analysis": {
+        "status": "success",
+        "model": "llama3.2-vision:11b",
+        "analysis_type": "general",
+        "screenshot": "screenshots/visible-test-step-2.png",
+        "timestamp": "2026-02-15T15:09:40.271Z",
+        "page_type": "example",
+        "main_heading": "Example Domain",
+        "interactive_elements": [
+          "Learn more"
+        ],
+        "forms_present": false,
+        "alerts_or_errors": [],
+        "navigation_visible": false,
+        "safety_check": {
+          "has_violations": false,
+          "violations": [],
+          "risk_level": "low"
+        },
+        "context": {
+          "step_id": 2
+        }
+      }
+    }
+  ]
+}
