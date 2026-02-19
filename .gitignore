@@ -34,3 +34,5 @@ rc_espresso_run.sh
 rc_run_espresso
 rc_run_seq
 schemas/
+
+.env
